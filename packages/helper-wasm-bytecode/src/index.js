@@ -44,6 +44,7 @@ const exportTypes = {
   0x01: "Table",
   0x02: "Memory",
   0x03: "Global",
+  0x04: "Tag",
 };
 
 const exportTypesByName = invertMap(exportTypes);
@@ -92,6 +93,7 @@ const importTypes = {
   0x01: "table",
   0x02: "memory",
   0x03: "global",
+  0x04: "tag",
 };
 
 const sections = {
@@ -107,6 +109,7 @@ const sections = {
   element: 9,
   code: 10,
   data: 11,
+  tag: 13,
 };
 
 const symbolsByByte = {

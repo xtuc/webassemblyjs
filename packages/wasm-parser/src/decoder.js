@@ -123,6 +123,13 @@ export function decode(ab: ArrayBuffer, opts: DecoderOpts): Program {
      * - Global section
      */
     globalsInModule: [],
+
+    /**
+     * Decoded tags from:
+     * - Tag section
+     * - Import section
+     */
+    tagsInModule: [],
   };
 
   function isEOF(): boolean {
@@ -496,6 +503,15 @@ export function decode(ab: ArrayBuffer, opts: DecoderOpts): Program {
         state.memoriesInModule.push(memoryNode);
 
         importDescr = memoryNode;
+      } else if (descrType === "tag") {
+        const signature = parseTagType();
+
+        importDescr = t.tagImportDescr(
+          getUniqueName("tag"),
+          t.signature(signature.params, signature.result)
+        );
+
+        state.tagsInModule.push({ signature });
       } else {
         throw new CompileError("Unsupported import of type: " + descrType);
       }
@@ -609,6 +625,16 @@ export function decode(ab: ArrayBuffer, opts: DecoderOpts): Program {
 
         if (typeof global === "undefined") {
           throw new CompileError(`unknown global ${index}`);
+        }
+
+        id = t.numberLiteralFromRaw(index, String(index));
+
+        signature = null;
+      } else if (constants.exportTypes[typeIndex] === "Tag") {
+        const tag = state.tagsInModule[index];
+
+        if (typeof tag === "undefined") {
+          throw new CompileError(`unknown tag ${index}`);
         }
 
         id = t.numberLiteralFromRaw(index, String(index));
@@ -1152,6 +1178,45 @@ export function decode(ab: ArrayBuffer, opts: DecoderOpts): Program {
     }
 
     return t.globalType(type, globalType);
+  }
+
+  // https://webassembly.github.io/spec/core/binary/types.html#tag-types
+  function parseTagType(): DecodedModuleType {
+    const attributeByte = readByte();
+    eatBytes(1);
+
+    dump([attributeByte], "tag attribute");
+
+    if (attributeByte !== 0x00) {
+      throw new CompileError("Unknown tag attribute: " + toHex(attributeByte));
+    }
+
+    const indexU32 = readU32();
+    const typeindex = indexU32.value;
+    eatBytes(indexU32.nextIndex);
+
+    dump([typeindex], "type index");
+
+    const signature = state.typesInModule[typeindex];
+
+    if (typeof signature === "undefined") {
+      throw new CompileError(`function signature not found (${typeindex})`);
+    }
+
+    return signature;
+  }
+
+  // https://webassembly.github.io/spec/core/binary/modules.html#tag-section
+  function parseTagSection(numberOfTags: number) {
+    dump([numberOfTags], "num tags");
+
+    for (let i = 0; i < numberOfTags; i++) {
+      dumpSep("tag " + i);
+
+      const signature = parseTagType();
+
+      state.tagsInModule.push({ signature });
+    }
   }
 
   // function parseNameModule() {
@@ -1903,6 +1968,24 @@ export function decode(ab: ArrayBuffer, opts: DecoderOpts): Program {
         const nodes = parseMemorySection(numberOfElements);
 
         return { nodes, metadata, nextSectionIndex };
+      }
+
+      case constants.sections.tag: {
+        dumpSep("section Tag");
+        dump([sectionId], "section code");
+        dump([sectionSizeInBytes], "section size");
+
+        const numberOfTagsu32 = readU32();
+        const numberOfTags = numberOfTagsu32.value;
+        eatBytes(numberOfTagsu32.nextIndex);
+
+        parseTagSection(numberOfTags);
+
+        // The tag section goes between the memory and global sections even
+        // though its id is 13. Like an unknown section, it leaves the
+        // ordering check where it was (nextSectionIndex 0). It has no section
+        // metadata yet because the editing helpers sort sections by id.
+        return { nodes: [], metadata: [], nextSectionIndex: 0 };
       }
 
       case constants.sections.data: {

@@ -477,6 +477,18 @@ defineType("FuncImportDescr", {
   },
 });
 
+defineType("TagImportDescr", {
+  unionType: ["Node", "ImportDescr"],
+  fields: {
+    id: {
+      type: "Identifier",
+    },
+    signature: {
+      type: "Signature",
+    },
+  },
+});
+
 defineType("ModuleImport", {
   unionType: ["Node"],
   fields: {

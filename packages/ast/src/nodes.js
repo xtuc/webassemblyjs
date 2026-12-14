@@ -638,6 +638,19 @@ export function funcImportDescr(
   return node;
 }
 
+export function tagImportDescr(
+  id: Identifier,
+  signature: Signature
+): TagImportDescr {
+  const node: TagImportDescr = {
+    type: "TagImportDescr",
+    id,
+    signature,
+  };
+
+  return node;
+}
+
 export function moduleImport(
   module: string,
   name: string,
@@ -1024,6 +1037,9 @@ export const isMemory: (n: Node) => boolean = isTypeOf("Memory");
 export const isFuncImportDescr: (n: Node) => boolean =
   isTypeOf("FuncImportDescr");
 
+export const isTagImportDescr: (n: Node) => boolean =
+  isTypeOf("TagImportDescr");
+
 export const isModuleImport: (n: Node) => boolean = isTypeOf("ModuleImport");
 
 export const isModuleExportDescr: (n: Node) => boolean =
@@ -1097,6 +1113,7 @@ export const isNode = (node: Node): boolean =>
   isTable(node) ||
   isMemory(node) ||
   isFuncImportDescr(node) ||
+  isTagImportDescr(node) ||
   isModuleImport(node) ||
   isModuleExportDescr(node) ||
   isModuleExport(node) ||
@@ -1142,7 +1159,8 @@ export const isImportDescr = (node: Node): boolean =>
   isGlobalType(node) ||
   isTable(node) ||
   isMemory(node) ||
-  isFuncImportDescr(node);
+  isFuncImportDescr(node) ||
+  isTagImportDescr(node);
 
 export const isIntrinsic = (node: Node): boolean =>
   isInternalBrUnless(node) ||
@@ -1235,6 +1253,9 @@ export const assertMemory: (n: Node) => void = assertTypeOf("Memory");
 export const assertFuncImportDescr: (n: Node) => void =
   assertTypeOf("FuncImportDescr");
 
+export const assertTagImportDescr: (n: Node) => void =
+  assertTypeOf("TagImportDescr");
+
 export const assertModuleImport: (n: Node) => void =
   assertTypeOf("ModuleImport");
 
@@ -1311,6 +1332,7 @@ export const unionTypesMap = {
   Table: ["Node", "ImportDescr"],
   Memory: ["Node", "ImportDescr"],
   FuncImportDescr: ["Node", "ImportDescr"],
+  TagImportDescr: ["Node", "ImportDescr"],
   ModuleImport: ["Node"],
   ModuleExportDescr: ["Node"],
   ModuleExport: ["Node"],
@@ -1361,6 +1383,7 @@ export const nodeAndUnionTypes = [
   "Table",
   "Memory",
   "FuncImportDescr",
+  "TagImportDescr",
   "ModuleImport",
   "ModuleExportDescr",
   "ModuleExport",

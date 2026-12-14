@@ -35,6 +35,7 @@ type Node =
   | Table
   | Memory
   | FuncImportDescr
+  | TagImportDescr
   | ModuleImport
   | ModuleExportDescr
   | ModuleExport
@@ -74,7 +75,12 @@ type Expression =
 
 type NumericLiteral = NumberLiteral | LongNumberLiteral | FloatLiteral;
 
-type ImportDescr = GlobalType | Table | Memory | FuncImportDescr;
+type ImportDescr =
+  | GlobalType
+  | Table
+  | Memory
+  | FuncImportDescr
+  | TagImportDescr;
 
 type Intrinsic =
   | InternalBrUnless
@@ -309,6 +315,13 @@ type Memory = {
 type FuncImportDescr = {
   ...BaseNode,
   type: "FuncImportDescr",
+  id: Identifier,
+  signature: Signature,
+};
+
+type TagImportDescr = {
+  ...BaseNode,
+  type: "TagImportDescr",
   id: Identifier,
   signature: Signature,
 };
