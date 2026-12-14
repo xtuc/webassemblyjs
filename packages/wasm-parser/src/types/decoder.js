@@ -68,6 +68,9 @@ type DecodedElementInCodeSection = {
 type DecodedModuleMemory = Memory;
 type DecodedModuleTable = Table;
 type DecodedModuleGlobal = Global;
+type DecodedModuleTag = {
+  signature: DecodedModuleType,
+};
 
 type State = {
   typesInModule: Array<DecodedModuleType>,
@@ -75,6 +78,7 @@ type State = {
   tablesInModule: Array<DecodedModuleTable>,
   memoriesInModule: Array<DecodedModuleMemory>,
   globalsInModule: Array<DecodedModuleGlobal>,
+  tagsInModule: Array<DecodedModuleTag>,
 
   elementsInExportSection: Array<DecodedElementInExportSection>,
   elementsInCodeSection: Array<DecodedElementInCodeSection>,
